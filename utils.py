@@ -46,37 +46,55 @@ class AcadPDF(FPDF):
 
 def generate_pdf_bytes(title: str, content: str) -> bytes:
     pdf = AcadPDF(doc_title=title)
+    pdf.set_margins(15, 15, 15)
     pdf.set_auto_page_break(auto=True, margin=18)
     pdf.add_page()
     pdf.set_text_color(15, 23, 42)
+
+    usable_w = max(pdf.w - pdf.l_margin - pdf.r_margin, 100)
+
+    def safe_write(text: str, height: int = 6):
+        safe_txt = sanitize_text_for_pdf(str(text or "")).strip()
+        if not safe_txt:
+            pdf.ln(height)
+            return
+        # Break very long words so fpdf never crashes on horizontal space
+        words = []
+        for w in safe_txt.split(" "):
+            while len(w) > 55:
+                words.append(w[:55])
+                w = w[55:]
+            words.append(w)
+        safe_txt = " ".join(words)
+        pdf.set_x(pdf.l_margin)
+        try:
+            pdf.multi_cell(usable_w, height, safe_txt)
+        except Exception:
+            pdf.set_x(pdf.l_margin)
+            pdf.multi_cell(usable_w, height, safe_txt[:150])
 
     for line in content.split("\n"):
         clean_line = sanitize_text_for_pdf(line.strip())
         if not clean_line:
             pdf.ln(4)
             continue
-       if clean_line.startswith("### "):
+        if clean_line.startswith("### "):
             pdf.set_font("Helvetica", "B", 12)
             pdf.set_text_color(30, 64, 175)
-            pdf.set_x(pdf.l_margin)
-            pdf.multi_cell(pdf.epw, 7, clean_line[4:])
+            safe_write(clean_line[4:], 7)
             pdf.set_text_color(15, 23, 42)
         elif clean_line.startswith("## "):
             pdf.set_font("Helvetica", "B", 14)
-            pdf.set_x(pdf.l_margin)
-            pdf.multi_cell(pdf.epw, 8, clean_line[3:])
-       elif clean_line.startswith("# "):
+            safe_write(clean_line[3:], 8)
+        elif clean_line.startswith("# "):
             pdf.set_font("Helvetica", "B", 16)
-            pdf.set_x(pdf.l_margin)
-            pdf.multi_cell(pdf.epw, 9, clean_line[2:])
+            safe_write(clean_line[2:], 9)
         elif clean_line.startswith(("* ", "- ")):
             pdf.set_font("Helvetica", "", 11)
-            pdf.set_x(pdf.l_margin)
-            pdf.multi_cell(pdf.epw, 6, f"  - {clean_line[2:].replace('**', '')}")
+            safe_write(f"  - {clean_line[2:].replace('**', '')}", 6)
         else:
             pdf.set_font("Helvetica", "", 11)
-            pdf.set_x(pdf.l_margin)
-            pdf.multi_cell(pdf.epw, 6, clean_line.replace("**", ""))
+            safe_write(clean_line.replace("**", ""), 6)
 
     return bytes(pdf.output())
 
