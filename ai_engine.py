@@ -5,7 +5,7 @@ import tempfile
 from PIL import Image
 from google import genai
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 
 def get_gemini_client(api_key: str) -> genai.Client:
