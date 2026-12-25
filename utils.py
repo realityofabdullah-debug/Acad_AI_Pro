@@ -55,23 +55,28 @@ def generate_pdf_bytes(title: str, content: str) -> bytes:
         if not clean_line:
             pdf.ln(4)
             continue
-        if clean_line.startswith("### "):
+       if clean_line.startswith("### "):
             pdf.set_font("Helvetica", "B", 12)
             pdf.set_text_color(30, 64, 175)
-            pdf.multi_cell(0, 7, clean_line[4:])
+            pdf.set_x(pdf.l_margin)
+            pdf.multi_cell(pdf.epw, 7, clean_line[4:])
             pdf.set_text_color(15, 23, 42)
         elif clean_line.startswith("## "):
             pdf.set_font("Helvetica", "B", 14)
-            pdf.multi_cell(0, 8, clean_line[3:])
-        elif clean_line.startswith("# "):
+            pdf.set_x(pdf.l_margin)
+            pdf.multi_cell(pdf.epw, 8, clean_line[3:])
+       elif clean_line.startswith("# "):
             pdf.set_font("Helvetica", "B", 16)
-            pdf.multi_cell(0, 9, clean_line[2:])
+            pdf.set_x(pdf.l_margin)
+            pdf.multi_cell(pdf.epw, 9, clean_line[2:])
         elif clean_line.startswith(("* ", "- ")):
             pdf.set_font("Helvetica", "", 11)
-            pdf.multi_cell(0, 6, f"  - {clean_line[2:].replace('**', '')}")
+            pdf.set_x(pdf.l_margin)
+            pdf.multi_cell(pdf.epw, 6, f"  - {clean_line[2:].replace('**', '')}")
         else:
             pdf.set_font("Helvetica", "", 11)
-            pdf.multi_cell(0, 6, clean_line.replace("**", ""))
+            pdf.set_x(pdf.l_margin)
+            pdf.multi_cell(pdf.epw, 6, clean_line.replace("**", ""))
 
     return bytes(pdf.output())
 
